@@ -1,0 +1,1769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Subject Learn — Academic Knowledge Journal</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Refined Editorial Serif + Clean Sans & Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  
+  <!-- Three.js for the 3D Transparent Head & Brain Intro -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    :root {
+      --bg-paper: #f6f6f4;
+      --ink-black: #0d0d0d;
+      --ink-muted: #5a5a56;
+      --hairline: rgba(13, 13, 13, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-paper);
+      color: var(--ink-black);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .font-serif-editorial {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    .font-mono-ui {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Blinking Typing Cursor */
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .typing-cursor {
+      display: inline-block;
+      width: 3px;
+      height: 0.85em;
+      background-color: var(--ink-black);
+      margin-left: 4px;
+      vertical-align: -0.06em;
+      animation: blink 0.9s infinite;
+    }
+
+    /* Continuous Marquee */
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marqueeScroll 28s linear infinite;
+    }
+    .marquee-track:hover {
+      animation-play-state: paused;
+    }
+
+    /* Intro Screen Curtain Swipe-Up */
+    #intro-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: #080808;
+      color: #f6f6f4;
+      transition: transform 0.95s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.8s ease;
+    }
+    #intro-screen.swiped-up {
+      transform: translateY(-100%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Subtle pulse for swipe arrow */
+    @keyframes floatDown {
+      0%, 100% { transform: translateY(0); opacity: 0.6; }
+      50% { transform: translateY(8px); opacity: 1; }
+    }
+    .animate-float-down {
+      animation: floatDown 2s ease-in-out infinite;
+    }
+
+    /* Editorial Matte Black Hardcover Book (Cardenden Boy Inspired) */
+    .book-stage {
+      perspective: 2000px;
+    }
+
+    .hardcover-book {
+      position: relative;
+      width: min(320px, 82vw);
+      height: min(460px, 60vh);
+      min-height: 410px;
+      background: #0d0d0d;
+      border-radius: 6px 14px 14px 6px;
+      box-shadow:
+        0 38px 65px -16px rgba(0, 0, 0, 0.48),
+        0 18px 30px -12px rgba(0, 0, 0, 0.35),
+        inset 12px 0 18px -6px rgba(255, 255, 255, 0.08),
+        inset 2px 0 3px rgba(255, 255, 255, 0.12);
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.6s ease;
+      transform-style: preserve-3d;
+      cursor: pointer;
+    }
+    .hardcover-book:hover {
+      transform: translateY(-6px) rotateY(-6deg) rotateX(2deg);
+      box-shadow:
+        18px 46px 75px -16px rgba(0, 0, 0, 0.44),
+        0 22px 35px -12px rgba(0, 0, 0, 0.3),
+        inset 12px 0 18px -6px rgba(255, 255, 255, 0.09);
+    }
+    .hardcover-spine {
+      position: absolute;
+      left: 16px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: linear-gradient(to right, rgba(0,0,0,0.9), rgba(255,255,255,0.14), rgba(0,0,0,0.6));
+      pointer-events: none;
+    }
+
+    /* Interactive Open Book Page-Flip Container */
+    .open-book-wrapper {
+      perspective: 2200px;
+    }
+    .page-card {
+      transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.645, 0.045, 0.355, 1), opacity 0.4s ease;
+      backface-visibility: hidden;
+    }
+    .page-enter-next {
+      animation: flipInNext 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .page-enter-prev {
+      animation: flipInPrev 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes flipInNext {
+      0% { opacity: 0; transform: perspective(1600px) rotateY(22deg) translateX(24px); }
+      100% { opacity: 1; transform: perspective(1600px) rotateY(0deg) translateX(0); }
+    }
+    @keyframes flipInPrev {
+      0% { opacity: 0; transform: perspective(1600px) rotateY(-22deg) translateX(-24px); }
+      100% { opacity: 1; transform: perspective(1600px) rotateY(0deg) translateX(0); }
+    }
+
+    /* Modal Slide-Up Drawer */
+    .workspace-overlay {
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    .workspace-panel {
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .workspace-overlay.hidden-modal {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .workspace-overlay.hidden-modal .workspace-panel {
+      transform: translateY(32px);
+    }
+
+    /* Minimal Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(13, 13, 13, 0.22);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(13, 13, 13, 0.4);
+    }
+
+    /* Toast Notification */
+    #toast {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    }
+
+    /* Cinematic interactive orb intro and liquid touch/scroll feedback */
+    #intro-screen {
+      background:
+        radial-gradient(ellipse at 50% 46%, rgba(17, 62, 68, .62) 0%, rgba(5, 12, 22, .98) 42%, #030509 78%),
+        #030509;
+      isolation: isolate;
+    }
+    #orb-canvas-container { z-index: 1; touch-action: pan-y; }
+    #orb-canvas-container canvas { display:block; width:100%; height:100%; }
+    .intro-orb-glow {
+      position:absolute; z-index:0; left:50%; top:43%; width:min(68vw,680px);
+      aspect-ratio:1; transform:translate(-50%,-50%); border-radius:50%;
+      background:radial-gradient(circle, rgba(70,244,218,.14), rgba(77,129,255,.08) 38%, transparent 70%);
+      filter:blur(28px); pointer-events:none; animation:orbBreath 5s ease-in-out infinite;
+    }
+    @keyframes orbBreath { 0%,100%{opacity:.55;transform:translate(-50%,-50%) scale(.92)} 50%{opacity:1;transform:translate(-50%,-50%) scale(1.08)} }
+    .liquid-ripple {
+      position:fixed; z-index:90; width:22px; height:22px; border:1px solid rgba(48,170,159,.42);
+      border-radius:50%; pointer-events:none; transform:translate(-50%,-50%) scale(.2);
+      animation:liquidRipple 1.05s cubic-bezier(.12,.7,.2,1) forwards;
+      box-shadow:0 0 18px rgba(65,220,196,.12), inset 0 0 12px rgba(65,220,196,.08);
+    }
+    .liquid-ripple:after { content:""; position:absolute; inset:5px; border:1px solid rgba(130,175,255,.3); border-radius:50%; }
+    @keyframes liquidRipple { 0%{opacity:.7;transform:translate(-50%,-50%) scale(.2)} 75%{opacity:.35} 100%{opacity:0;transform:translate(-50%,-50%) scale(8)} }
+    .scroll-liquid-wash {
+      position:fixed; inset:0; z-index:89; pointer-events:none; opacity:0;
+      background:radial-gradient(ellipse at 50% 100%, rgba(78,220,195,.08), transparent 55%);
+      transition:opacity .25s ease;
+    }
+    .scroll-liquid-wash.active { opacity:1; }
+    @media(max-width:760px) {
+      .intro-orb-glow { width:100vw; top:42%; }
+      .liquid-ripple { width:18px; height:18px; }
+    }
+    @media(prefers-reduced-motion:reduce) {
+      .intro-orb-glow { animation:none; }
+      .liquid-ripple { animation-duration:.01ms; }
+    }
+
+  </style>
+</head>
+<body class="selection:bg-[#0d0d0d] selection:text-[#f6f6f4]">
+  <div class="scroll-liquid-wash" id="scroll-liquid-wash" aria-hidden="true"></div>
+
+  <!-- =========================================================
+       1. IMMERSIVE INTRO: INTERACTIVE 3D ENERGY ORB
+       ========================================================= -->
+  <section id="intro-screen" class="flex flex-col items-center justify-between overflow-hidden select-none">
+    <div class="relative z-20 w-full flex items-center justify-between px-6 sm:px-10 pt-6">
+      <div class="font-mono-ui text-[11px] uppercase tracking-[0.22em] text-neutral-400">
+        SubjectLearn · Explore / 001
+      </div>
+      <button id="skip-intro-btn" class="font-mono-ui text-[11px] uppercase tracking-[0.2em] text-neutral-300 border border-white/25 px-4 py-2 rounded-full hover:bg-white hover:text-black transition cursor-pointer">
+        Skip Intro →
+      </button>
+    </div>
+
+    <div id="orb-canvas-container" class="absolute inset-0 w-full h-full cursor-grab active:cursor-grabbing" aria-label="Interactive 3D energy orb. Drag to rotate."></div>
+    <div class="intro-orb-glow" aria-hidden="true"></div>
+    <div class="relative z-20 pointer-events-none text-center px-6 mt-auto mb-4">
+      <p class="font-mono-ui text-[10px] sm:text-[11px] uppercase tracking-[0.26em] text-neutral-400 mb-3">
+        Drag to explore · Touch the screen · Scroll to flow
+      </p>
+      <h2 class="font-serif-editorial text-3xl sm:text-5xl tracking-tight text-white/95 font-normal">
+        Curiosity is a universe.
+      </h2>
+      <p class="font-mono-ui text-[9px] sm:text-[10px] uppercase tracking-[0.18em] text-neutral-500 mt-3">
+        Move the object. Discover what comes next.
+      </p>
+    </div>
+
+    <div class="relative z-20 pb-8 flex flex-col items-center">
+      <button id="enter-site-btn" class="group flex flex-col items-center gap-2 text-white/80 hover:text-white transition cursor-pointer focus:outline-none">
+        <span class="font-mono-ui text-[11px] uppercase tracking-[0.22em]">Enter SubjectLearn</span>
+        <span class="w-10 h-10 rounded-full border border-white/30 flex items-center justify-center group-hover:border-white group-hover:bg-white group-hover:text-black transition animate-float-down">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </span>
+      </button>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       MAIN EDITORIAL STAGE
+       ========================================================= -->
+  <div id="main-stage" class="min-h-screen flex flex-col justify-between bg-[#f6f6f4] text-[#0d0d0d]">
+
+    <!-- Persistent Top Scrolling Marquee -->
+    <div class="w-full border-b border-black/10 bg-[#f6f6f4]/95 backdrop-blur sticky top-0 z-30 overflow-hidden py-2.5">
+      <div class="marquee-track font-mono-ui text-[11px] uppercase tracking-[0.22em] text-neutral-700">
+        <span class="mx-8">project by kevin vazhsan,layana,jyothilakshmi and k.nanda</span>
+        <span class="mx-2 text-neutral-400">✦</span>
+        <span class="mx-8">project by kevin vazhsan,layana,jyothilakshmi and k.nanda</span>
+        <span class="mx-2 text-neutral-400">✦</span>
+        <span class="mx-8">project by kevin vazhsan,layana,jyothilakshmi and k.nanda</span>
+        <span class="mx-2 text-neutral-400">✦</span>
+        <span class="mx-8">project by kevin vazhsan,layana,jyothilakshmi and k.nanda</span>
+        <span class="mx-2 text-neutral-400">✦</span>
+      </div>
+    </div>
+
+    <!-- Minimal Top Nav Bar -->
+    <header class="w-full max-w-6xl mx-auto px-5 sm:px-8 pt-5 pb-2 flex items-center justify-between gap-4">
+      <button id="replay-intro-btn" class="font-mono-ui text-[11px] uppercase tracking-[0.18em] text-neutral-500 hover:text-black transition cursor-pointer">
+        ↺ 3D Head Intro
+      </button>
+      <div class="flex items-center gap-3">
+        <span id="header-user-badge" class="font-mono-ui text-[11px] text-neutral-600 hidden sm:inline-flex items-center gap-2 border border-black/15 px-3 py-1.5 rounded-full bg-white/70">
+          Guest Reader
+        </span>
+        <button onclick="openModule(1)" class="font-mono-ui text-[11px] uppercase tracking-[0.16em] border border-black/20 hover:border-black hover:bg-black hover:text-white px-4 py-1.5 rounded-full transition cursor-pointer">
+          Account
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Hero: Typing Title + Hardcover Book / Open Page-Flip Book -->
+    <main class="flex-1 flex flex-col items-center justify-center px-5 sm:px-8 py-6 sm:py-10 w-full max-w-5xl mx-auto">
+
+      <!-- Large Serif Title with Typing Animation: Subject Fail -> Backspace -> Subject Learn -->
+      <div class="text-center mb-8 sm:mb-12">
+        <h1 class="font-serif-editorial font-normal tracking-[-0.03em] text-[3.1rem] sm:text-[4.8rem] md:text-[5.8rem] leading-[0.98] text-[#0d0d0d] min-h-[1.08em]">
+          <span id="typed-title">Subject Learn</span><span id="typed-cursor" class="typing-cursor"></span>
+        </h1>
+        <p class="font-mono-ui text-[10px] sm:text-[11px] uppercase tracking-[0.24em] text-neutral-500 mt-3">
+          Interactive Academic Q&amp;A Knowledge Journal
+        </p>
+      </div>
+
+      <!-- CLOSED BOOK VIEW (Cardenden Boy Inspired) -->
+      <section id="closed-book-view" class="flex flex-col items-center w-full">
+        <div class="book-stage mb-10">
+          <div id="hardcover-book" class="hardcover-book flex flex-col justify-between p-7 sm:p-8 text-[#f6f6f4]" role="button" aria-label="Open Subject Learn Book">
+            <div class="hardcover-spine"></div>
+
+            <div class="pl-4">
+              <div class="font-serif-editorial text-xl tracking-wide text-white/95 mb-2">
+                Subject Learn
+              </div>
+              <p class="text-[11px] sm:text-xs leading-relaxed text-neutral-400 font-light max-w-[190px]">
+                A curated collection of questions, answers, peer insights, and academic mastery — compiled for students &amp; teachers.
+              </p>
+            </div>
+
+            <div class="pl-4 flex items-end justify-between">
+              <div>
+                <div class="font-mono-ui text-[10px] uppercase tracking-[0.2em] text-neutral-400">Vol. I · 8 Modules</div>
+                <div class="font-serif-editorial italic text-sm text-neutral-300 mt-0.5">Tap to open book</div>
+              </div>
+              <div class="w-8 h-8 rounded-full border border-white/25 flex items-center justify-center text-white/80">
+                →
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p class="font-serif-editorial text-lg sm:text-xl text-neutral-800 text-center max-w-md leading-snug mb-6">
+          A quiet place for big questions.<br />
+          Open the book to explore all 8 modules.
+        </p>
+
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <button id="open-book-btn" class="px-7 py-3 rounded-full bg-[#0d0d0d] text-[#f6f6f4] text-xs font-mono-ui uppercase tracking-[0.2em] hover:bg-neutral-800 transition shadow-sm cursor-pointer">
+            Open Book
+          </button>
+          <button id="quick-search-btn" class="px-6 py-3 rounded-full border border-black/20 text-[#0d0d0d] text-xs font-mono-ui uppercase tracking-[0.18em] hover:border-black hover:bg-white transition cursor-pointer">
+            Quick Search Q&amp;A
+          </button>
+        </div>
+      </section>
+
+      <!-- OPEN BOOK VIEW (Interactive Page-Flip with 8 Modules) -->
+      <section id="open-book-view" class="hidden w-full max-w-3xl flex-col items-center">
+        <div class="w-full flex items-center justify-between mb-5 px-1">
+          <button id="close-book-btn" class="font-mono-ui text-[11px] uppercase tracking-[0.18em] text-neutral-600 hover:text-black transition cursor-pointer">
+            ← Close Cover
+          </button>
+          <div id="book-page-counter" class="font-mono-ui text-[11px] uppercase tracking-[0.2em] text-neutral-500">
+            Page 01 / 08
+          </div>
+        </div>
+
+        <!-- Book Spread Card (Swipeable Left/Right) -->
+        <div class="open-book-wrapper w-full" id="book-swipe-area">
+          <div id="book-page-card" class="page-card w-full bg-white border border-black/15 rounded-2xl shadow-[0_30px_60px_-20px_rgba(0,0,0,0.18)] overflow-hidden grid grid-cols-1 md:grid-cols-12 min-h-[380px]">
+            
+            <!-- Left Dark Spine / Chapter Number Panel -->
+            <div class="md:col-span-5 bg-[#0d0d0d] text-[#f6f6f4] p-7 sm:p-9 flex flex-col justify-between relative">
+              <div class="flex items-center justify-between">
+                <span class="font-mono-ui text-[10px] uppercase tracking-[0.24em] text-neutral-400">Subject Learn</span>
+                <span class="font-mono-ui text-[10px] uppercase tracking-[0.22em] text-neutral-400" id="page-chapter-label">CH. 01</span>
+              </div>
+              
+              <div class="my-8 md:my-0">
+                <div id="page-number-large" class="font-serif-editorial text-7xl sm:text-8xl leading-none font-normal text-white/95 tracking-tight">
+                  01
+                </div>
+                <div id="page-category" class="font-mono-ui text-[10px] uppercase tracking-[0.22em] text-neutral-400 mt-3">
+                  Access &amp; Identity
+                </div>
+              </div>
+
+              <div class="font-mono-ui text-[10px] text-neutral-500 uppercase tracking-[0.18em]">
+                Swipe left / right to flip →
+              </div>
+            </div>
+
+            <!-- Right Crisp Paper Page Content -->
+            <div class="md:col-span-7 p-7 sm:p-10 flex flex-col justify-between bg-[#fbfbfa]">
+              <div>
+                <div class="flex items-center gap-2 text-[10px] font-mono-ui uppercase tracking-[0.22em] text-neutral-400 mb-3">
+                  <span>Module</span>
+                  <span class="h-px w-8 bg-black/20"></span>
+                  <span id="page-badge-small">Interactive</span>
+                </div>
+                <h2 id="page-title" class="font-serif-editorial text-3xl sm:text-4xl leading-[1.1] text-[#0d0d0d] mb-4">
+                  Student Registration and Login
+                </h2>
+                <p id="page-desc" class="text-sm text-neutral-600 leading-relaxed mb-6">
+                  Create your student, teacher, or admin profile. Switch roles seamlessly, manage your active session, and persist your academic contributions.
+                </p>
+                <div id="page-highlights" class="space-y-2 border-t border-black/10 pt-4 text-xs text-neutral-700 font-mono-ui">
+                  <!-- Populated by JS -->
+                </div>
+              </div>
+
+              <div class="mt-8 flex flex-wrap items-center gap-3">
+                <button id="page-open-module-btn" class="px-6 py-3 rounded-full bg-[#0d0d0d] text-[#f6f6f4] font-mono-ui text-[11px] uppercase tracking-[0.2em] hover:bg-neutral-800 transition cursor-pointer">
+                  Open Module →
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Book Controls: Prev / Dots / Next -->
+        <div class="w-full flex items-center justify-between mt-6 px-1 gap-4">
+          <button id="prev-page-btn" class="px-5 py-2.5 rounded-full border border-black/20 text-xs font-mono-ui uppercase tracking-[0.16em] hover:bg-black hover:text-white transition cursor-pointer">
+            ← Prev
+          </button>
+
+          <div id="book-dots" class="flex items-center gap-1.5 flex-wrap justify-center">
+            <!-- 8 page dots injected by JS -->
+          </div>
+
+          <button id="next-page-btn" class="px-5 py-2.5 rounded-full border border-black/20 text-xs font-mono-ui uppercase tracking-[0.16em] hover:bg-black hover:text-white transition cursor-pointer">
+            Next →
+          </button>
+        </div>
+
+        <!-- Quick Grid Index of All 8 Modules -->
+        <div class="w-full mt-10 border-t border-black/10 pt-6">
+          <div class="font-mono-ui text-[10px] uppercase tracking-[0.24em] text-neutral-500 mb-4 text-center">
+            Table of Contents — Jump to any module
+          </div>
+          <div id="toc-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <!-- Injected by JS -->
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full text-center px-6 py-8 border-t border-black/10 text-xs text-neutral-500">
+      <p class="font-serif-editorial text-base text-neutral-800 mb-1">Subject Learn — An independent academic publication.</p>
+      <p class="font-mono-ui text-[10px] uppercase tracking-[0.18em]">
+        Project by Kevin Vazhsan, Layana, Jyothilakshmi and K.Nanda · © 2026
+      </p>
+    </footer>
+  </div>
+
+  <!-- =========================================================
+       MODULE WORKSPACE MODAL (Handles All 8 Functional Modules)
+       ========================================================= -->
+  <div id="workspace-overlay" class="workspace-overlay hidden-modal fixed inset-0 z-40 bg-black/55 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="workspace-panel bg-[#f6f6f4] text-[#0d0d0d] border border-black/20 rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
+      
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between px-5 sm:px-7 py-4 border-b border-black/10 bg-white">
+        <div class="flex items-center gap-3 min-w-0">
+          <button onclick="closeWorkspace()" class="font-mono-ui text-[11px] uppercase tracking-[0.14em] px-3 py-1.5 rounded-full border border-black/15 hover:bg-black hover:text-white transition shrink-0 cursor-pointer">
+            ← Back to Book
+          </button>
+          <div class="truncate">
+            <div id="ws-subtitle" class="font-mono-ui text-[10px] uppercase tracking-[0.2em] text-neutral-500">Module 01</div>
+            <h3 id="ws-title" class="font-serif-editorial text-xl sm:text-2xl leading-none truncate">Title</h3>
+          </div>
+        </div>
+        <button onclick="closeWorkspace()" class="w-9 h-9 rounded-full border border-black/15 flex items-center justify-center hover:bg-black hover:text-white transition shrink-0 cursor-pointer" aria-label="Close">
+          ✕
+        </button>
+      </div>
+
+      <!-- Modal Module Switcher Strip -->
+      <div class="flex items-center gap-1.5 overflow-x-auto px-5 sm:px-7 py-2.5 bg-[#efefe9] border-b border-black/10" id="ws-module-tabs">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Modal Scrollable Body -->
+      <div id="ws-body" class="p-5 sm:p-8 overflow-y-auto flex-1">
+        <!-- Dynamic Module UI Injected Here -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 translate-y-20 opacity-0 pointer-events-none z-50 bg-[#0d0d0d] text-[#f6f6f4] px-5 py-3 rounded-full font-mono-ui text-[11px] uppercase tracking-[0.16em] shadow-xl">
+    Action completed
+  </div>
+
+  <script>
+    /* =========================================================
+       STATE, SEED DATA & LOCAL STORAGE
+       ========================================================= */
+    const STORAGE_KEY = 'subject_learn_store_v1';
+
+    const MODULES = [
+      {
+        id: 1,
+        num: '01',
+        category: 'Access & Identity',
+        title: 'Student Registration and Login',
+        short: 'Auth & Roles',
+        desc: 'Register or sign in as a Student, Teacher, or Admin. Your active identity tags every question, answer, rating, and history entry you make.',
+        highlights: ['• Student / Teacher / Admin roles', '• Instant demo account quick-fill', '• Persistent session via localStorage']
+      },
+      {
+        id: 2,
+        num: '02',
+        category: 'Inquiry & Posting',
+        title: 'Subject-Wise Question Posting',
+        short: 'Post Question',
+        desc: 'Publish structured academic questions organized by subject—Computer Science, Mathematics, Physics, Electronics, Literature, or General.',
+        highlights: ['• Categorized by academic subject', '• Tag keywords for discoverability', '• Instant live addition to Q&A feed']
+      },
+      {
+        id: 3,
+        num: '03',
+        category: 'Collaborative Answers',
+        title: 'Answer Submission by Students and Teachers',
+        short: 'Submit Answers',
+        desc: 'Browse open academic threads and submit clear explanations tagged automatically with a crisp Student or Teacher verification badge.',
+        highlights: ['• Distinct Student & Teacher badges', '• Live thread view & reply composer', '• Multi-answer academic discussions']
+      },
+      {
+        id: 4,
+        num: '04',
+        category: 'Discovery Engine',
+        title: 'Search Questions Using Keywords',
+        short: 'Keyword Search',
+        desc: 'Filter the entire knowledge archive in real time by matching keywords across titles, question bodies, tags, subjects, and answers.',
+        highlights: ['• Instant live keyword filtering', '• Subject filter pills', '• Clear match counts']
+      },
+      {
+        id: 5,
+        num: '05',
+        category: 'Quality Signals',
+        title: 'Like and Helpful-Answer Rating',
+        short: 'Likes & Ratings',
+        desc: 'Upvote valuable questions and rate answers on a 1–5 helpfulness scale so the strongest academic explanations rise to the surface.',
+        highlights: ['• Toggle like/upvote on Q&A', '• 1–5 helpfulness star rating', '• Live average rating counters']
+      },
+      {
+        id: 6,
+        num: '06',
+        category: 'Resolution & Trust',
+        title: 'Mark an Answer as Accepted Answer',
+        short: 'Accepted Answer',
+        desc: 'Question authors, teachers, and admins can mark the definitive solution with a sharp monochrome ✓ Accepted badge pinned to the top.',
+        highlights: ['• ✓ Accepted badge pinned first', '• Toggleable by author/teacher/admin', '• Tracked in overall accepted rate']
+      },
+      {
+        id: 7,
+        num: '07',
+        category: 'Oversight & Metrics',
+        title: 'Admin Dashboard',
+        short: 'Admin Dashboard',
+        desc: 'Review monochrome analytics covering total users, questions, answers, acceptance rate, subject distribution, and moderation controls.',
+        highlights: ['• Live platform KPI counters', '• Subject distribution bar chart', '• Moderate / delete posts']
+      },
+      {
+        id: 8,
+        num: '08',
+        category: 'Audit & Archive',
+        title: 'Question and Answer History',
+        short: 'Q&A History',
+        desc: 'Explore a chronological activity ledger of every question posted, answer submitted, like toggled, and solution accepted.',
+        highlights: ['• My Activity vs. Global History', '• Filter by action type', '• Timestamped audit log']
+      }
+    ];
+
+    const SUBJECTS = ['Computer Science', 'Mathematics', 'Physics', 'Electronics', 'Literature', 'General'];
+
+    function createSeedData() {
+      const now = Date.now();
+      return {
+        users: [
+          { id: 'u1', name: 'Kevin Vazhsan', email: 'kevin@subjectlearn.edu', password: 'demo', role: 'Student' },
+          { id: 'u2', name: 'Layana Menon', email: 'layana@subjectlearn.edu', password: 'demo', role: 'Teacher' },
+          { id: 'u3', name: 'Jyothilakshmi R', email: 'jyothi@subjectlearn.edu', password: 'demo', role: 'Admin' },
+          { id: 'u4', name: 'K. Nanda', email: 'nanda@subjectlearn.edu', password: 'demo', role: 'Student' }
+        ],
+        currentUserId: 'u1',
+        questions: [
+          {
+            id: 'q1',
+            subject: 'Computer Science',
+            title: 'What is the practical difference between a Stack and a Queue?',
+            body: 'I understand LIFO vs FIFO conceptually, but when designing a real system like an undo feature or a print spooler, how do we decide between them?',
+            tags: ['data-structures', 'algorithms', 'cs101'],
+            authorId: 'u1',
+            authorName: 'Kevin Vazhsan',
+            likes: ['u2', 'u4'],
+            createdAt: now - 1000 * 60 * 60 * 20,
+            answers: [
+              {
+                id: 'a1',
+                body: 'Use a Stack (LIFO) whenever you need to reverse or backtrack—like Undo/Redo, browser Back history, and recursive call frames. Use a Queue (FIFO) for fair sequential processing—like print jobs, CPU scheduling, and BFS graph traversal.',
+                authorId: 'u2',
+                authorName: 'Layana Menon',
+                authorRole: 'Teacher',
+                likes: ['u1', 'u3', 'u4'],
+                ratings: { u1: 5, u4: 5 },
+                accepted: true,
+                createdAt: now - 1000 * 60 * 60 * 18
+              },
+              {
+                id: 'a2',
+                body: 'A quick mental model: a stack of plates (take from the top) vs. a queue at a ticket counter (first person in line gets served first).',
+                authorId: 'u4',
+                authorName: 'K. Nanda',
+                authorRole: 'Student',
+                likes: ['u1'],
+                ratings: { u1: 4 },
+                accepted: false,
+                createdAt: now - 1000 * 60 * 60 * 15
+              }
+            ]
+          },
+          {
+            id: 'q2',
+            subject: 'Physics',
+            title: 'Why does light bend when it moves from air into glass?',
+            body: 'Can someone explain refraction intuitively without only quoting Snell’s Law?',
+            tags: ['optics', 'waves', 'refraction'],
+            authorId: 'u4',
+            authorName: 'K. Nanda',
+            likes: ['u1', 'u2'],
+            createdAt: now - 1000 * 60 * 60 * 12,
+            answers: [
+              {
+                id: 'a3',
+                body: 'Light slows down in glass because its electromagnetic wave interacts with the electrons in the medium. When a wavefront hits the boundary at an angle, one side slows down before the other, causing the direction to pivot—just like a car wheel hitting mud at an angle.',
+                authorId: 'u2',
+                authorName: 'Layana Menon',
+                authorRole: 'Teacher',
+                likes: ['u1', 'u4'],
+                ratings: { u4: 5, u1: 5 },
+                accepted: true,
+                createdAt: now - 1000 * 60 * 60 * 10
+              }
+            ]
+          },
+          {
+            id: 'q3',
+            subject: 'Mathematics',
+            title: 'How do Eigenvalues help in real-world engineering?',
+            body: 'Beyond computing determinants, what is the geometric intuition behind eigenvalues and eigenvectors?',
+            tags: ['linear-algebra', 'matrices'],
+            authorId: 'u1',
+            authorName: 'Kevin Vazhsan',
+            likes: ['u3'],
+            createdAt: now - 1000 * 60 * 60 * 6,
+            answers: []
+          },
+          {
+            id: 'q4',
+            subject: 'Electronics',
+            title: 'What is the role of a pull-up resistor on a microcontroller input pin?',
+            body: 'Why can’t we leave a push-button input pin floating when the switch is open?',
+            tags: ['circuits', 'arduino', 'embedded'],
+            authorId: 'u4',
+            authorName: 'K. Nanda',
+            likes: ['u1'],
+            createdAt: now - 1000 * 60 * 60 * 3,
+            answers: [
+              {
+                id: 'a4',
+                body: 'A floating pin acts like a tiny antenna and picks up electrical noise, randomly reading HIGH or LOW. A pull-up resistor gently anchors the pin to a defined HIGH state until the button pulls it cleanly to ground.',
+                authorId: 'u3',
+                authorName: 'Jyothilakshmi R',
+                authorRole: 'Admin',
+                likes: ['u1', 'u4'],
+                ratings: { u4: 4 },
+                accepted: false,
+                createdAt: now - 1000 * 60 * 60 * 2
+              }
+            ]
+          },
+          {
+            id: 'q5', subject: 'DBMS',
+            title: 'What is the difference between DELETE, TRUNCATE and DROP in SQL?',
+            body: 'Can you explain when to use each command and what happens to the table structure and records?',
+            tags: ['mysql', 'sql', 'database'],
+            authorId: 'u1', authorName: 'Kevin Vazhsan', likes: ['u2'],
+            createdAt: now - 1000 * 60 * 45,
+            answers: [{
+              id: 'a5', body: 'DELETE removes selected rows and can use a WHERE clause. TRUNCATE removes all rows while keeping the table structure. DROP removes the table itself, including its structure. Exact rollback and identity-reset behaviour can vary by database engine.',
+              authorId: 'u2', authorName: 'Layana Menon', authorRole: 'Teacher',
+              likes: ['u1'], ratings: { u1: 5 }, accepted: false, createdAt: now - 1000 * 60 * 30
+            }]
+          },
+          {
+            id: 'q6', subject: 'Digital Electronics',
+            title: 'How does a 4-bit adder-subtractor circuit perform both operations?',
+            body: 'What is the role of XOR gates and the mode control input in an adder-subtractor using IC 7483?',
+            tags: ['logic-gates', '7483', 'arithmetic-circuits'],
+            authorId: 'u4', authorName: 'K. Nanda', likes: ['u1', 'u3'],
+            createdAt: now - 1000 * 60 * 35, answers: []
+          },
+          {
+            id: 'q7', subject: 'Mathematics',
+            title: 'Why do we use Karnaugh maps to simplify Boolean expressions?',
+            body: 'How do adjacent 1s form groups, and why should each group contain powers of two?',
+            tags: ['k-map', 'boolean-algebra', 'logic'],
+            authorId: 'u3', authorName: 'Jyothilakshmi R', likes: ['u2'],
+            createdAt: now - 1000 * 60 * 20, answers: []
+          },
+        ],
+        history: [
+          { id: 'h1', type: 'question', userId: 'u1', userName: 'Kevin Vazhsan', text: 'Asked: "What is the practical difference between a Stack and a Queue?" (Computer Science)', time: now - 1000 * 60 * 60 * 20 },
+          { id: 'h2', type: 'answer', userId: 'u2', userName: 'Layana Menon', text: 'Answered (Teacher) on "Stack and a Queue"', time: now - 1000 * 60 * 60 * 18 },
+          { id: 'h3', type: 'accepted', userId: 'u1', userName: 'Kevin Vazhsan', text: 'Marked Layana Menon’s answer as ✓ Accepted on "Stack and a Queue"', time: now - 1000 * 60 * 60 * 17 },
+          { id: 'h4', type: 'question', userId: 'u4', userName: 'K. Nanda', text: 'Asked: "Why does light bend when it moves from air into glass?" (Physics)', time: now - 1000 * 60 * 60 * 12 },
+          { id: 'h5', type: 'answer', userId: 'u2', userName: 'Layana Menon', text: 'Answered (Teacher) on "Refraction of Light"', time: now - 1000 * 60 * 60 * 10 },
+          { id: 'h6', type: 'question', userId: 'u1', userName: 'Kevin Vazhsan', text: 'Asked: "How do Eigenvalues help in real-world engineering?" (Mathematics)', time: now - 1000 * 60 * 60 * 6 }
+        ]
+      };
+    }
+
+    function loadStore() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createSeedData();
+        return JSON.parse(raw);
+      } catch {
+        return createSeedData();
+      }
+    }
+
+    let store = loadStore();
+    // Add the latest demo questions to existing local browser data without overwriting user content.
+    const extraDemoQuestions = [
+      { id:'q5', subject:'DBMS', title:'What is the difference between DELETE, TRUNCATE and DROP in SQL?', body:'Can you explain when to use each command and what happens to the table structure and records?', tags:['mysql','sql','database'], authorId:'u1', authorName:'Kevin Vazhsan', likes:['u2'], createdAt:Date.now()-2700000, answers:[{id:'a5',body:'DELETE removes selected rows and can use a WHERE clause. TRUNCATE removes all rows while keeping the table structure. DROP removes the table itself, including its structure. Exact rollback and identity-reset behaviour can vary by database engine.',authorId:'u2',authorName:'Layana Menon',authorRole:'Teacher',likes:['u1'],ratings:{u1:5},accepted:false,createdAt:Date.now()-1800000}] },
+      { id:'q6', subject:'Digital Electronics', title:'How does a 4-bit adder-subtractor circuit perform both operations?', body:'What is the role of XOR gates and the mode control input in an adder-subtractor using IC 7483?', tags:['logic-gates','7483','arithmetic-circuits'], authorId:'u4', authorName:'K. Nanda', likes:['u1','u3'], createdAt:Date.now()-2100000, answers:[] },
+      { id:'q7', subject:'Mathematics', title:'Why do we use Karnaugh maps to simplify Boolean expressions?', body:'How do adjacent 1s form groups, and why should each group contain powers of two?', tags:['k-map','boolean-algebra','logic'], authorId:'u3', authorName:'Jyothilakshmi R', likes:['u2'], createdAt:Date.now()-1200000, answers:[] }
+    ];
+    if (Array.isArray(store.questions)) {
+      let addedDemoQuestion = false;
+      extraDemoQuestions.forEach(q => {
+        if (!store.questions.some(existing => existing.id === q.id)) {
+          store.questions.push(q);
+          addedDemoQuestion = true;
+        }
+      });
+      if (addedDemoQuestion) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch (e) {}
+      }
+    }
+    function saveStore() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+      updateHeaderUserBadge();
+    }
+
+    function getCurrentUser() {
+      return store.users.find(u => u.id === store.currentUserId) || null;
+    }
+
+    function logHistory(type, text) {
+      const user = getCurrentUser();
+      store.history.unshift({
+        id: 'h_' + Date.now() + Math.random().toString(16).slice(2, 6),
+        type,
+        userId: user ? user.id : 'guest',
+        userName: user ? user.name : 'Guest',
+        text,
+        time: Date.now()
+      });
+      saveStore();
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+        toast.classList.remove('translate-y-0', 'opacity-100');
+      }, 2400);
+    }
+
+    function formatTimeAgo(ts) {
+      const diff = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+      if (diff < 60) return 'just now';
+      if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+      if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+      return `${Math.floor(diff / 86400)}d ago`;
+    }
+
+    function updateHeaderUserBadge() {
+      const badge = document.getElementById('header-user-badge');
+      const user = getCurrentUser();
+      if (user) {
+        badge.textContent = `${user.name} · ${user.role}`;
+      } else {
+        badge.textContent = 'Guest Reader';
+      }
+    }
+
+    /* =========================================================
+       1. THREE.JS INTERACTIVE ENERGY ORB INTRO
+       ========================================================= */
+    let introActive = true;
+    let scene, camera, renderer, orbGroup, orbCore;
+    let isDragging = false;
+    let prevPointer = { x: 0, y: 0 };
+    let targetRot = { x: 0.15, y: 0.35 };
+    let currentRot = { x: 0.15, y: 0.35 };
+    let introZoomTarget = 5.2;
+
+    function initLearningOrbIntro() {
+      const container = document.getElementById('orb-canvas-container');
+      if (!container || typeof THREE === 'undefined') return;
+
+      const width = container.clientWidth || window.innerWidth;
+      const height = container.clientHeight || window.innerHeight;
+      scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x05070c, 0.055);
+
+      camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+      camera.position.set(0, 0, introZoomTarget);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      container.innerHTML = '';
+      container.appendChild(renderer.domElement);
+
+      orbGroup = new THREE.Group();
+      scene.add(orbGroup);
+
+      const coreGeo = new THREE.IcosahedronGeometry(0.92, 4);
+      const coreMat = new THREE.MeshPhysicalMaterial({
+        color: 0x91f7e6, metalness: 0.58, roughness: 0.16,
+        transparent: true, opacity: 0.88, clearcoat: 1, clearcoatRoughness: 0.08,
+        emissive: 0x087e82, emissiveIntensity: 0.55
+      });
+      orbCore = new THREE.Mesh(coreGeo, coreMat);
+      orbGroup.add(orbCore);
+
+      const wire = new THREE.Mesh(
+        new THREE.IcosahedronGeometry(1.03, 2),
+        new THREE.MeshBasicMaterial({ color: 0xb9fff4, wireframe: true, transparent: true, opacity: 0.25 })
+      );
+      orbGroup.add(wire);
+
+      const ringMaterial = new THREE.MeshBasicMaterial({ color: 0x7df5df, transparent: true, opacity: 0.62 });
+      const ringA = new THREE.Mesh(new THREE.TorusGeometry(1.42, 0.012, 8, 160), ringMaterial);
+      ringA.rotation.set(1.1, 0.2, 0.25);
+      orbGroup.add(ringA);
+      const ringB = new THREE.Mesh(new THREE.TorusGeometry(1.68, 0.008, 8, 160),
+        new THREE.MeshBasicMaterial({ color: 0x8aa7ff, transparent: true, opacity: 0.5 }));
+      ringB.rotation.set(0.2, 1.15, 0.8);
+      orbGroup.add(ringB);
+      const ringC = new THREE.Mesh(new THREE.TorusGeometry(1.88, 0.006, 8, 160),
+        new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.2 }));
+      ringC.rotation.set(1.6, 0.7, 0.1);
+      orbGroup.add(ringC);
+
+      const knot = new THREE.Mesh(
+        new THREE.TorusKnotGeometry(0.56, 0.018, 150, 10, 2, 5),
+        new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.78 })
+      );
+      knot.rotation.set(0.8, 0.3, 0.5);
+      orbGroup.add(knot);
+
+      const particleCount = 520;
+      const particlePositions = new Float32Array(particleCount * 3);
+      for (let i = 0; i < particleCount; i++) {
+        const radius = 2.2 + Math.random() * 2.8;
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos(2 * Math.random() - 1);
+        particlePositions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
+        particlePositions[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta);
+        particlePositions[i * 3 + 2] = radius * Math.cos(phi);
+      }
+      const particleGeo = new THREE.BufferGeometry();
+      particleGeo.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
+      const particles = new THREE.Points(particleGeo,
+        new THREE.PointsMaterial({ color: 0x9cf9e9, size: 0.018, transparent: true, opacity: 0.75 }));
+      scene.add(particles);
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+      const keyLight = new THREE.PointLight(0x7fffe5, 2.2, 12);
+      keyLight.position.set(3, 2, 4); scene.add(keyLight);
+      const blueLight = new THREE.PointLight(0x6688ff, 1.8, 10);
+      blueLight.position.set(-3, -1, -3); scene.add(blueLight);
+
+      const startDrag = (x, y) => { isDragging = true; prevPointer = { x, y }; };
+      const moveDrag = (x, y) => {
+        if (!isDragging) return;
+        targetRot.y += (x - prevPointer.x) * 0.008;
+        targetRot.x = Math.max(-0.8, Math.min(0.8, targetRot.x + (y - prevPointer.y) * 0.006));
+        prevPointer = { x, y };
+      };
+      const endDrag = () => { isDragging = false; };
+
+      container.addEventListener('pointerdown', e => {
+        startDrag(e.clientX, e.clientY);
+        if (container.setPointerCapture) container.setPointerCapture(e.pointerId);
+      });
+      container.addEventListener('pointermove', e => moveDrag(e.clientX, e.clientY));
+      container.addEventListener('pointerup', endDrag);
+      container.addEventListener('pointercancel', endDrag);
+      container.addEventListener('wheel', e => {
+        if (introActive && e.deltaY > 20) enterMainSite();
+      }, { passive: true });
+
+      window.addEventListener('resize', () => {
+        if (!renderer || !camera) return;
+        const w = container.clientWidth || window.innerWidth;
+        const h = container.clientHeight || window.innerHeight;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      });
+
+      const clock = new THREE.Clock();
+      function animate() {
+        requestAnimationFrame(animate);
+        const t = clock.getElapsedTime();
+        if (!isDragging) targetRot.y += 0.0025;
+        currentRot.x += (targetRot.x - currentRot.x) * 0.075;
+        currentRot.y += (targetRot.y - currentRot.y) * 0.075;
+        orbGroup.rotation.x = currentRot.x;
+        orbGroup.rotation.y = currentRot.y;
+        orbCore.rotation.x = t * 0.12;
+        orbCore.rotation.y = t * 0.18;
+        ringA.rotation.z += 0.0017;
+        ringB.rotation.x += 0.0012;
+        ringC.rotation.y -= 0.0009;
+        knot.rotation.y += 0.004;
+        const pulse = 1 + Math.sin(t * 1.7) * 0.025;
+        orbCore.scale.setScalar(pulse);
+        particles.rotation.y = t * 0.018;
+        camera.position.z += (introZoomTarget - camera.position.z) * 0.06;
+        renderer.render(scene, camera);
+      }
+      animate();
+    }
+
+    function enterMainSite() {
+      if (!introActive) return;
+      introActive = false;
+      introZoomTarget = 2.6;
+      const intro = document.getElementById('intro-screen');
+      setTimeout(() => {
+        intro.classList.add('swiped-up');
+        runTitleTypingAnimation();
+      }, 220);
+    }
+
+    function replayIntro() {
+      introActive = true;
+      introZoomTarget = 5.6;
+      const intro = document.getElementById('intro-screen');
+      intro.classList.remove('swiped-up');
+    }
+
+    /* =========================================================
+       2. TYPING ANIMATION: "Subject Fail" -> Backspace -> "Subject Learn"
+       ========================================================= */
+    let typingTimer = null;
+    function runTitleTypingAnimation() {
+      clearTimeout(typingTimer);
+      const el = document.getElementById('typed-title');
+      if (!el) return;
+
+      const sequence = [
+        { text: 'S', delay: 90 },
+        { text: 'Su', delay: 75 },
+        { text: 'Sub', delay: 75 },
+        { text: 'Subj', delay: 70 },
+        { text: 'Subje', delay: 70 },
+        { text: 'Subjec', delay: 65 },
+        { text: 'Subject', delay: 70 },
+        { text: 'Subject ', delay: 90 },
+        { text: 'Subject F', delay: 95 },
+        { text: 'Subject Fa', delay: 85 },
+        { text: 'Subject Fai', delay: 85 },
+        { text: 'Subject Fail', delay: 750 }, // pause
+        { text: 'Subject Fai', delay: 80 },
+        { text: 'Subject Fa', delay: 75 },
+        { text: 'Subject F', delay: 75 },
+        { text: 'Subject ', delay: 220 },
+        { text: 'Subject L', delay: 110 },
+        { text: 'Subject Le', delay: 90 },
+        { text: 'Subject Lea', delay: 85 },
+        { text: 'Subject Lear', delay: 85 },
+        { text: 'Subject Learn', delay: 0 }
+      ];
+
+      let step = 0;
+      el.textContent = '';
+      function tick() {
+        el.textContent = sequence[step].text;
+        const d = sequence[step].delay;
+        step++;
+        if (step < sequence.length) {
+          typingTimer = setTimeout(tick, d);
+        }
+      }
+      tick();
+    }
+
+    /* =========================================================
+       3. INTERACTIVE BOOK & 8 MODULE PAGE-FLIP
+       ========================================================= */
+    let currentPageIndex = 0;
+
+    function openBook() {
+      document.getElementById('closed-book-view').classList.add('hidden');
+      const openView = document.getElementById('open-book-view');
+      openView.classList.remove('hidden');
+      openView.classList.add('flex');
+      renderBookPage(currentPageIndex, 'next');
+    }
+
+    function closeBook() {
+      document.getElementById('open-book-view').classList.add('hidden');
+      document.getElementById('open-book-view').classList.remove('flex');
+      document.getElementById('closed-book-view').classList.remove('hidden');
+    }
+
+    function renderBookPage(index, direction = 'next') {
+      currentPageIndex = (index + MODULES.length) % MODULES.length;
+      const mod = MODULES[currentPageIndex];
+
+      const card = document.getElementById('book-page-card');
+      card.classList.remove('page-enter-next', 'page-enter-prev');
+      void card.offsetWidth; // trigger reflow for animation
+      card.classList.add(direction === 'prev' ? 'page-enter-prev' : 'page-enter-next');
+
+      document.getElementById('book-page-counter').textContent = `Page ${mod.num} / 08`;
+      document.getElementById('page-chapter-label').textContent = `CH. ${mod.num}`;
+      document.getElementById('page-number-large').textContent = mod.num;
+      document.getElementById('page-category').textContent = mod.category;
+      document.getElementById('page-title').textContent = mod.title;
+      document.getElementById('page-desc').textContent = mod.desc;
+      document.getElementById('page-highlights').innerHTML = mod.highlights
+        .map(h => `<div>${h}</div>`)
+        .join('');
+      document.getElementById('page-open-module-btn').onclick = () => openModule(mod.id);
+
+      // Page Dots
+      document.getElementById('book-dots').innerHTML = MODULES.map((m, i) => `
+        <button onclick="renderBookPage(${i}, ${i < currentPageIndex ? "'prev'" : "'next'"})"
+          class="w-2.5 h-2.5 rounded-full transition cursor-pointer ${i === currentPageIndex ? 'bg-[#0d0d0d] scale-125' : 'bg-black/20 hover:bg-black/45'}"
+          aria-label="Go to page ${m.num}">
+        </button>
+      `).join('');
+
+      // TOC Grid
+      document.getElementById('toc-grid').innerHTML = MODULES.map((m, i) => `
+        <button onclick="openModule(${m.id})"
+          class="text-left p-3 rounded-xl border ${i === currentPageIndex ? 'border-black bg-black text-white' : 'border-black/15 bg-white hover:border-black'} transition cursor-pointer">
+          <div class="font-mono-ui text-[10px] ${i === currentPageIndex ? 'text-neutral-300' : 'text-neutral-400'}">${m.num}</div>
+          <div class="font-serif-editorial text-sm leading-tight mt-0.5">${m.short}</div>
+        </button>
+      `).join('');
+    }
+
+    // Touch swipe on open book
+    (function setupBookSwipe() {
+      const area = document.getElementById('book-swipe-area');
+      let sx = 0;
+      area.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+      area.addEventListener('touchend', e => {
+        const dx = e.changedTouches[0].clientX - sx;
+        if (dx < -45) renderBookPage(currentPageIndex + 1, 'next');
+        if (dx > 45) renderBookPage(currentPageIndex - 1, 'prev');
+      }, { passive: true });
+    })();
+
+    /* =========================================================
+       4. WORKSPACE MODAL & ALL 8 FUNCTIONAL MODULES
+       ========================================================= */
+    let activeModuleId = 1;
+    let searchState = { query: '', subject: 'All' };
+    let historyFilter = 'all'; // 'all' | 'mine' | 'question' | 'answer' | 'accepted'
+
+    function openModule(id) {
+      activeModuleId = id;
+      const mod = MODULES.find(m => m.id === id) || MODULES[0];
+      document.getElementById('ws-subtitle').textContent = `Module ${mod.num} · ${mod.category}`;
+      document.getElementById('ws-title').textContent = mod.title;
+
+      // Render top tab switcher inside modal
+      document.getElementById('ws-module-tabs').innerHTML = MODULES.map(m => `
+        <button onclick="openModule(${m.id})"
+          class="shrink-0 font-mono-ui text-[10px] uppercase tracking-[0.14em] px-3 py-1.5 rounded-full border transition cursor-pointer ${m.id === id ? 'bg-[#0d0d0d] text-white border-[#0d0d0d]' : 'bg-white text-neutral-600 border-black/10 hover:border-black/40'}">
+          ${m.num} ${m.short}
+        </button>
+      `).join('');
+
+      const body = document.getElementById('ws-body');
+      if (id === 1) renderAuthModule(body);
+      else if (id === 2) renderPostQuestionModule(body);
+      else if (id === 3) renderAnswersModule(body);
+      else if (id === 4) renderSearchModule(body);
+      else if (id === 5) renderRatingsModule(body);
+      else if (id === 6) renderAcceptedModule(body);
+      else if (id === 7) renderAdminModule(body);
+      else if (id === 8) renderHistoryModule(body);
+
+      document.getElementById('workspace-overlay').classList.remove('hidden-modal');
+    }
+
+    function closeWorkspace() {
+      document.getElementById('workspace-overlay').classList.add('hidden-modal');
+    }
+
+    /* ----- MODULE 1: Student Registration & Login ----- */
+    function renderAuthModule(container) {
+      const user = getCurrentUser();
+      container.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Active Session & Quick Demo Switch -->
+          <div class="bg-white border border-black/12 rounded-2xl p-6 flex flex-col justify-between">
+            <div>
+              <div class="font-mono-ui text-[10px] uppercase tracking-[0.2em] text-neutral-400 mb-2">Active Session</div>
+              ${user ? `
+                <div class="flex items-center gap-3 mb-4">
+                  <div class="w-11 h-11 rounded-full bg-[#0d0d0d] text-white flex items-center justify-center font-serif-editorial text-xl">
+                    ${user.name.charAt(0)}
+                  </div>
+                  <div>
+                    <div class="font-serif-editorial text-2xl leading-none">${user.name}</div>
+                    <div class="font-mono-ui text-[11px] text-neutral-500 mt-1">${user.email} · <span class="text-black font-medium">${user.role}</span></div>
+                  </div>
+                </div>
+                <button onclick="logoutUser()" class="px-5 py-2 rounded-full border border-black/25 font-mono-ui text-[11px] uppercase tracking-[0.16em] hover:bg-black hover:text-white transition cursor-pointer">
+                  Sign Out
+                </button>
+              ` : `
+                <p class="text-sm text-neutral-600 mb-4">No user is currently signed in.</p>
+              `}
+            </div>
+
+            <div class="border-t border-black/10 pt-5 mt-6">
+              <div class="font-mono-ui text-[10px] uppercase tracking-[0.2em] text-neutral-500 mb-3">Quick-Fill Demo Accounts</div>
+              <div class="grid grid-cols-1 gap-2">
+                ${store.users.map(u => `
+                  <button onclick="switchDemoUser('${u.id}')"
+                    class="flex items-center justify-between px-4 py-2.5 rounded-xl border ${user && user.id === u.id ? 'border-black bg-black text-white' : 'border-black/12 hover:border-black bg-[#f9f9f7]'} transition cursor-pointer text-left">
+                    <span class="text-xs font-medium">${u.name}</span>
+                    <span class="font-mono-ui text-[10px] uppercase tracking-[0.14em] ${user && user.id === u.id ? 'text-neutral-300' : 'text-neutral-500'}">${u.role}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Register New Account -->
+          <div class="bg-white border border-black/12 rounded-2xl p-6">
+            <div class="font-mono-ui text-[10px] uppercase tracking-[0.2em] text-neutral-400 mb-2">New Account</div>
+            <h4 class="font-serif-editorial text-2xl mb-4">Register Student / Teacher</h4>
+            <form onsubmit="handleRegister(event)" class="space-y-3.5">
+              <div>
+                <label class="block font-mono-ui text-[10px] uppercase tracking-[0.16em] text-neutral-500 mb-1">Full Name</label>
+                <input name="name" required placeholder="e.g. Aarav Nair" class="w-full px-4 py-2.5 rounded-xl border border-black/15 bg-[#f9f9f7] text-sm focus:outline-none focus:border-black" />
+              </div>
+              <div>
+                <label class="block font-mono-ui text-[10px] uppercase tracking-[0.16em] text-neutral-500 mb-1">Email Address</label>
+                <input name="email" type="email" required placeholder="aarav@college.edu" class="w-full px-4 py-2.5 rounded-xl border border-black/15 bg-[#f9f9f7] text-sm focus:outline-none focus:border-black" />
+              </div>
+              <div>
+                <label class="block font-mono-ui text-[10px] uppercase tracking-[0.16em] text-neutral-500 mb-1">Role</label>
+                <select name="role" class="w-full px-4 py-2.5 rounded-xl border border-black/15 bg-[#f9f9f7] text-sm focus:outline-none focus:border-black">
+                  <option value="Student">Student</option>
+                  <option value="Teacher">Teacher</option>
+                  <option value="Admin">Admin</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-mono-ui text-[10px] uppercase tracking-[0.16em] text-neutral-500 mb-1">Password</label>
+                <input name="password" type="password" required placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl border border-black/15 bg-[#f9f9f7] text-sm focus:outline-none focus:border-black" />
+              </div>
+              <button type="submit" class="w-full py-3 rounded-full bg-[#0d0d0d] text-white font-mono-ui text-[11px] uppercase tracking-[0.2em] hover:bg-neutral-800 transition cursor-pointer mt-2">
+                Create Account &amp; Sign In
+              </button>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function switchDemoUser(id) {
+      store.currentUserId = id;
+      saveStore();
+      const u = getCurrentUser();
+      showToast(`Signed in as ${u.name} (${u.role})`);
+      renderAuthModule(document.getElementById('ws-body'));
+    }
+
+    function logoutUser() {
+      store.currentUserId = null;
+      saveStore();
+      showToast('Signed out');
+      renderAuthModule(document.getElementById('ws-body'));
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const newUser = {
+        id: 'u_' + Date.now(),
+        name: fd.get('name').trim(),
+        email: fd.get('email').trim(),
+        role: fd.get('role'),
+        password: fd.get('password')
+      };
+      store.users.push(newUser);
+      store.currentUserId = newUser.id;
+      saveStore();
+      logHistory('auth', `Registered as ${newUser.role} (${newUser.name})`);
+      showToast(`Welcome, ${newUser.name}!`);
+      renderAuthModule(document.getElementById('ws-body'));
+    }
+
+    /* ----- MODULE 2: Subject-Wise Question Posting ----- */
+    function renderPostQuestionModule(container) {
+      const user = getCurrentUser();
+      container.innerHTML = `
+        <div class="max-w-2xl mx-auto bg-white border border-black/12 rounded-2xl p-6 sm:p-8">
+          <div class="flex items-center justify-between mb-5">
+            <div>
+              <div class="font-mono-ui text-[10px] uppercase tracking-[0.2em] text-neutral-400">New Inquiry</div>
+              <h4 class="font-serif-editorial text-3xl">Ask a Subject-Wise Question</h4>
+            </div>
+            <span class="font-mono-ui text-[10px] uppercase tracking-[0.14em] px-3 py-1 rounded-full border border-black/15">
+              ${user ? user.name : 'Guest'}
+            </span>
+          </div>
+
+          <form onsubmit="handlePostQuestion(event)" class="space-y-4">
+            <div>
+              <label class="block font-mono-ui text-[10px] uppercase tracking-[0.16em] text-neutral-500 mb-1.5">Subject</label>
+              <select name="subject" class="w-full px-4 py-2.5 rounded-xl border border-black/15 bg-[#f9f9f7] text-sm focus:outline-none focus:border-black">
+                ${SUBJECTS.map(s => `<option value="${s}">${s}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block font-mono-ui text-[10px] uppercase tracking-[0.16em] text-neutral-500 mb-1.5">Question Title</label>
+              <input name="title" required placeholder="Be clear and specific..." class="w-full px-4 py-2.5 rounded-xl border border-black/15 bg-[#f9f9f7] text-sm focus:outline-none focus:border-black" />
+            </div>
+            <div>
+              <label class="block font-mono-ui text-[10px] uppercase tracking-[0.16em] text-neutral-500 mb-1.5">Detailed Explanation</label>
+              <textarea name="body" rows="4" required placeholder="Include what you tried, context, or formulas..." class="w-full px-4 py-3 rounded-xl border border-black/15 bg-[#f9f9f7] text-sm focus:outline-none focus:border-black"></textarea>
+            </div>
+            <div>
+              <label class="block font-mono-ui text-[10px] uppercase tracking-[0.16em] text-neutral-500 mb-1.5">Tags (comma separated)</label>
+              <input name="tags" placeholder="e.g. calculus, derivatives, exam-prep" class="w-full px-4 py-2.5 rounded-xl border border-black/15 bg-[#f9f9f7] text-sm focus:outline-none focus:border-black" />
+            </div>
+            <button type="submit" class="w-full py-3.5 rounded-full bg-[#0d0d0d] text-white font-mono-ui text-[11px] uppercase tracking-[0.2em] hover:bg-neutral-800 transition cursor-pointer">
+              Publish Question to Archive
+            </button>
+          </form>
+        </div>
+      `;
+    }
+
+    function handlePostQuestion(e) {
+      e.preventDefault();
+      const user = getCurrentUser() || { id: 'guest', name: 'Guest Reader' };
+      const fd = new FormData(e.target);
+      const q = {
+        id: 'q_' + Date.now(),
+        subject: fd.get('subject'),
+        title: fd.get('title').trim(),
+        body: fd.get('body').trim(),
+        tags: fd.get('tags').split(',').map(t => t.trim()).filter(Boolean),
+        authorId: user.id,
+        authorName: user.name,
+        likes: [],
+        createdAt: Date.now(),
+        answers: []
+      };
+      store.questions.unshift(q);
+      saveStore();
+      logHistory('question', `Asked: "${q.title}" (${q.subject})`);
+      showToast('Question published!');
+      openModule(3);
+    }
+
+    /* ----- SHARED QUESTION THREAD CARD RENDERER (Used by Modules 3, 4, 5, 6) ----- */
+    function avgRating(ans) {
+      const vals = Object.values(ans.ratings || {});
+      if (!vals.length) return null;
+      return (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1);
+    }
+
+    function renderQuestionCard(q, mode = 'full') {
+      const user = getCurrentUser();
+      const uid = user ? user.id : 'guest';
+      const liked = (q.likes || []).includes(uid);
+      const canAccept = user && (user.id === q.authorId || user.role === 'Teacher' || user.role === 'Admin');
+
+      // Pin accepted answers to top
+      const sortedAnswers = [...q.answers].sort((a, b) => (b.accepted ? 1 : 0) - (a.accepted ? 1 : 0));
+
+      return `
+        <article class="bg-white border border-black/12 rounded-2xl p-5 sm:p-6 mb-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2">
+              <span class="font-mono-ui text-[10px] uppercase tracking-[0.16em] px-2.5 py-1 rounded-full bg-[#0d0d0d] text-white">${q.subject}</span>
+              <span class="font-mono-ui text-[10px] text-neutral-500">by ${q.authorName} · ${formatTimeAgo(q.createdAt)}</span>
+            </div>
+            <button onclick="toggleQuestionLike('${q.id}', '${mode}')"
+              class="font-mono-ui text-[10px] uppercase tracking-[0.14em] px-3 py-1 rounded-full border transition cursor-pointer ${liked ? 'bg-black text-white border-black' : 'border-black/20 hover:border-black'}">
+              ${liked ? '♥ Liked' : '♡ Like'} (${q.likes.length})
+            </button>
+          </div>
+
+          <h4 class="font-serif-editorial text-2xl leading-snug text-[#0d0d0d] mb-2">${q.title}</h4>
+          <p class="text-sm text-neutral-600 leading-relaxed mb-3">${q.body}</p>
+          ${q.tags.length ? `<div class="flex flex-wrap gap-1.5 mb-4">${q.tags.map(t => `<span class="font-mono-ui text-[10px] px-2 py-0.5 rounded bg-neutral-100 text-neutral-600">#${t}</span>`).join('')}</div>` : ''}
+
+          <!-- Answers List -->
+          <div class="border-t border-black/10 pt-4 space-y-3">
+            <div class="font-mono-ui text-[10px] uppercase tracking-[0.2em] text-neutral-400">
+              ${sortedAnswers.length} Answer${sortedAnswers.length === 1 ? '' : 's'}
+            </div>
+
+            ${sortedAnswers.map(a => {
+              const aLiked = (a.likes || []).includes(uid);
+              const avg = avgRating(a);
+              const myRating = (a.ratings || {})[uid] || 0;
+              return `
+                <div class="p-4 rounded-xl border ${a.accepted ? 'border-black bg-[#f7f7f3]' : 'border-black/10 bg-[#fafaf8]'}">
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span class="text-xs font-medium text-black">${a.authorName}</span>
+                      <span class="font-mono-ui text-[9px] uppercase tracking-[0.16em] px-2 py-0.5 rounded-full border ${a.authorRole === 'Teacher' ? 'bg-black text-white border-black' : 'border-black/25 text-neutral-700'}">
+                        ${a.authorRole}
+                      </span>
+                      ${a.accepted ? `<span class="font-mono-ui text-[9px] uppercase tracking-[0.16em] px-2.5 py-0.5 rounded-full bg-black text-white">✓ Accepted</span>` : ''}
+                    </div>
+                    <span class="font-mono-ui text-[10px] text-neutral-400">${formatTimeAgo(a.createdAt)}</span>
+                  </div>
+
+                  <p class="text-sm text-neutral-700 leading-relaxed mb-3">${a.body}</p>
+
+                  <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-black/5">
+                    <div class="flex items-center gap-3 flex-wrap">
+                      <button onclick="toggleAnswerLike('${q.id}', '${a.id}', '${mode}')"
+                        class="font-mono-ui text-[10px] px-2.5 py-1 rounded-full border transition cursor-pointer ${aLiked ? 'bg-black text-white border-black' : 'border-black/15 hover:border-black'}">
+                        ${aLiked ? '♥' : '♡'} ${a.likes.length}
+                      </button>
+
+                      <!-- Helpful 1-5 Star Rating -->
+                      <div class="flex items-center gap-1" title="Rate helpfulness">
+                        ${[1,2,3,4,5].map(star => `
+                          <button onclick="rateAnswer('${q.id}', '${a.id}', ${star}, '${mode}')"
+                            class="text-sm leading-none cursor-pointer transition ${star <= myRating ? 'text-black' : 'text-neutral-300 hover:text-black'}">
+                            ★
+                          </button>
+                        `).join('')}
+                        <span class="font-mono-ui text-[10px] text-neutral-500 ml-1">${avg ? avg + '/5' : 'Unrated'}</span>
+                      </div>
+                    </div>
+
+                    ${canAccept ? `
+                      <button onclick="toggleAccepted('${q.id}', '${a.id}', '${mode}')"
+                        class="font-mono-ui text-[10px] uppercase tracking-[0.14em] px-3 py-1 rounded-full border transition cursor-pointer ${a.accepted ? 'bg-black text-white border-black' : 'border-black/25 hover:bg-black hover:text-white'}">
+                        ${a.accepted ? '✓ Accepted' : 'Mark as Accepted'}
+                      </button>
+                    ` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+
+            ${mode !== 'accept-only' ? `
+              <form onsubmit="handleAddAnswer(event, '${q.id}', '${mode}')" class="flex flex-col sm:flex-row gap-2 pt-2">
+                <input name="answerBody" required placeholder="Write a helpful answer as ${user ? user.role : 'Student'}..."
+                  class="flex-1 px-4 py-2.5 rounded-full border border-black/15 bg-white text-sm focus:outline-none focus:border-black" />
+                <button type="submit" class="px-5 py-2.5 rounded-full bg-[#0d0d0d] text-white font-mono-ui text-[10px] uppercase tracking-[0.18em] hover:bg-neutral-800 transition shrink-0 cursor-pointer">
+                  Submit Answer
+                </button>
+              </form>
+            ` : ''}
+          </div>
+        </article>
+      `;
+    }
+
+    function refreshCurrentModuleView(mode) {
+      const body = document.getElementById('ws-body');
+      if (mode === 'search') renderSearchModule(body);
+      else if (mode === 'ratings') renderRatingsModule(body);
+      else if (mode === 'accept-only') renderAcceptedModule(body);
+      else renderAnswersModule(body);
+    }
+
+    function handleAddAnswer(e, qId, mode) {
+      e.preventDefault();
+      const user = getCurrentUser() || { id: 'guest', name: 'Guest Student', role: 'Student' };
+      const text = new FormData(e.target).get('answerBody').trim();
+      const q = store.questions.find(item => item.id === qId);
+      if (!q || !text) return;
+
+      q.answers.push({
+        id: 'a_' + Date.now(),
+        body: text,
+        authorId: user.id,
+        authorName: user.name,
+        authorRole: user.role,
+        likes: [],
+        ratings: {},
+        accepted: false,
+        createdAt: Date.now()
+      });
+      saveStore();
+      logHistory('answer', `Answered (${user.role}) on "${q.title}"`);
+      showToast('Answer submitted!');
+      refreshCurrentModuleView(mode);
+    }
+
+    function toggleQuestionLike(qId, mode) {
+      const uid = (getCurrentUser() || { id: 'guest' }).id;
+      const q = store.questions.find(item => item.id === qId);
+      if (!q) return;
+      const idx = q.likes.indexOf(uid);
+      if (idx >= 0) q.likes.splice(idx, 1);
+      else {
+        q.likes.push(uid);
+        logHistory('like', `Liked question "${q.title}"`);
+      }
+      saveStore();
+      refreshCurrentModuleView(mode);
+    }
+
+    function toggleAnswerLike(qId, aId, mode) {
+      const uid = (getCurrentUser() || { id: 'guest' }).id;
+      const q = store.questions.find(item => item.id === qId);
+      const a = q && q.answers.find(item => item.id === aId);
+      if (!a) return;
+      const idx = a.likes.indexOf(uid);
+      if (idx >= 0) a.likes.splice(idx, 1);
+      else a.likes.push(uid);
+      saveStore();
+      refreshCurrentModuleView(mode);
+    }
+
+    function rateAnswer(qId, aId, stars, mode) {
+      const uid = (getCurrentUser() || { id: 'guest' }).id;
+      const q = store.questions.find(item => item.id === qId);
+      const a = q && q.answers.find(item => item.id === aId);
+      if (!a) return;
+      a.ratings = a.ratings || {};
+      a.ratings[uid] = stars;
+      saveStore();
+      showToast(`Rated ${stars}/5 helpful`);
+      refreshCurrentModuleView(mode);
+    }
+
+    function toggleAccepted(qId, aId, mode) {
+      const q = store.questions.find(item => item.id === qId);
+      if (!q) return;
+      q.answers.forEach(a => {
+        if (a.id === aId) a.accepted = !a.accepted;
+        else a.accepted = false;
+      });
+      const accepted = q.answers.find(a => a.id === aId && a.accepted);
+      saveStore();
+      if (accepted) {
+        logHistory('accepted', `Marked ${accepted.authorName}’s answer as ✓ Accepted on "${q.title}"`);
+        showToast('Marked as ✓ Accepted Answer');
+      } else {
+        showToast('Accepted mark removed');
+      }
+      refreshCurrentModuleView(mode);
+    }
+
+    /* ----- MODULE 3: Answer Submission ----- */
+    function renderAnswersModule(container) {
+      container.innerHTML = store.questions.map(q => renderQuestionCard(q, 'full')).join('') ||
+        `<div class="text-center py-12 text-neutral-500 font-serif-editorial text-xl">No questions posted yet.</div>`;
+    }
+
+    /* ----- MODULE 4: Keyword Search ----- */
+    function renderSearchModule(container) {
+      const qLower = searchState.query.trim().toLowerCase();
+      const filtered = store.questions.filter(q => {
+        const subjectMatch = searchState.subject === 'All' || q.subject === searchState.subject;
+        if (!subjectMatch) return false;
+        if (!qLower) return true;
+        const inAnswers = q.answers.some(a => a.body.toLowerCase().includes(qLower) || a.authorName.toLowerCase().includes(qLower));
+        return q.title.toLowerCase().includes(qLower) ||
+               q.body.toLowerCase().includes(qLower) ||
+               q.subject.toLowerCase().includes(qLower) ||
+               q.tags.some(t => t.toLowerCase().includes(qLower)) ||
+               inAnswers;
+      });
+
+      container.innerHTML = `
+        <div class="mb-5">
+          <div class="flex flex-col sm:flex-row gap-3 mb-3">
+            <input id="live-search-input" value="${searchState.query.replace(/"/g, '&quot;')}"
+              oninput="searchState.query=this.value; renderSearchModule(document.getElementById('ws-body'));"
+              placeholder="Search keywords across titles, subjects, tags & answers..."
+              class="flex-1 px-5 py-3 rounded-full border border-black/20 bg-white text-sm focus:outline-none focus:border-black" />
+            <div class="font-mono-ui text-[11px] uppercase tracking-[0.16em] text-neutral-500 flex items-center px-2">
+              ${filtered.length} result${filtered.length === 1 ? '' : 's'}
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            ${['All', ...SUBJECTS].map(s => `
+              <button onclick="searchState.subject='${s}'; renderSearchModule(document.getElementById('ws-body'));"
+                class="font-mono-ui text-[10px] uppercase tracking-[0.14em] px-3 py-1.5 rounded-full border transition cursor-pointer ${searchState.subject === s ? 'bg-black text-white border-black' : 'bg-white border-black/15 hover:border-black'}">
+                ${s}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+        ${filtered.length ? filtered.map(q => renderQuestionCard(q, 'search')).join('') :
+          `<div class="text-center py-12 bg-white border border-black/10 rounded-2xl text-neutral-500 font-serif-editorial text-xl">No matching questions found.</div>`}
+      `;
+
+      // keep cursor focus
+      const inp = document.getElementById('live-search-input');
+      if (inp && document.activeElement !== inp && searchState.query) {
+        inp.focus();
+        inp.setSelectionRange(inp.value.length, inp.value.length);
+      }
+    }
+
+    /* ----- MODULE 5: Like & Helpful Rating ----- */
+    function renderRatingsModule(container) {
+      const sorted = [...store.questions].sort((a, b) => b.likes.length - a.likes.length);
+      container.innerHTML = `
+        <div class="mb-4 p-4 rounded-xl bg-white border border-black/12 text-xs text-neutral-600 font-mono-ui">
+          Sorted by community likes. Click ♡ to upvote or rate any answer 1–5 ★ for helpfulness.
+        </div>
+        ${sorted.map(q => renderQuestionCard(q, 'ratings')).join('')}
+      `;
+    }
+
+    /* ----- MODULE 6: Mark Accepted Answer ----- */
+    function renderAcceptedModule(container) {
+      const user = getCurrentUser();
+      container.innerHTML = `
+        <div class="mb-4 p-4 rounded-xl bg-white border border-black/12 flex flex-wrap items-center justify-between gap-2 text-xs font-mono-ui">
+          <span class="text-neutral-600">Current role: <strong class="text-black">${user ? user.role : 'Guest'}</strong></span>
+          <span class="text-neutral-500">Teachers, Admins &amp; Question Authors can mark ✓ Accepted.</span>
+        </div>
+        ${store.questions.map(q => renderQuestionCard(q, 'accept-only')).join('')}
+      `;
+    }
+
+    /* ----- MODULE 7: Admin Dashboard ----- */
+    function renderAdminModule(container) {
+      const totalUsers = store.users.length;
+      const totalQuestions = store.questions.length;
+      const totalAnswers = store.questions.reduce((acc, q) => acc + q.answers.length, 0);
+      const acceptedCount = store.questions.filter(q => q.answers.some(a => a.accepted)).length;
+      const acceptedRate = totalQuestions ? Math.round((acceptedCount / totalQuestions) * 100) : 0;
+
+      const countsBySubject = SUBJECTS.map(s => ({
+        subject: s,
+        count: store.questions.filter(q => q.subject === s).length
+      }));
+      const maxCount = Math.max(1, ...countsBySubject.map(c => c.count));
+
+      container.innerHTML = `
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+          <div class="bg-[#0d0d0d] text-white rounded-2xl p-5">
+            <div class="font-mono-ui text-[10px] uppercase tracking-[0.18em] text-neutral-400">Users</div>
+            <div class="font-serif-editorial text-4xl mt-1">${totalUsers}</div>
+          </div>
+          <div class="bg-white border border-black/12 rounded-2xl p-5">
+            <div class="font-mono-ui text-[10px] uppercase tracking-[0.18em] text-neutral-500">Questions</div>
+            <div class="font-serif-editorial text-4xl mt-1">${totalQuestions}</div>
+          </div>
+          <div class="bg-white border border-black/12 rounded-2xl p-5">
+            <div class="font-mono-ui text-[10px] uppercase tracking-[0.18em] text-neutral-500">Answers</div>
+            <div class="font-serif-editorial text-4xl mt-1">${totalAnswers}</div>
+          </div>
+          <div class="bg-white border border-black/12 rounded-2xl p-5">
+            <div class="font-mono-ui text-[10px] uppercase tracking-[0.18em] text-neutral-500">Accepted Rate</div>
+            <div class="font-serif-editorial text-4xl mt-1">${acceptedRate}%</div>
+          </div>
+        </div>
+
+        <!-- Subject Distribution Bars -->
+        <div class="bg-white border border-black/12 rounded-2xl p-6 mb-6">
+          <div class="font-mono-ui text-[10px] uppercase tracking-[0.2em] text-neutral-500 mb-4">Subject Distribution</div>
+          <div class="space-y-3">
+            ${countsBySubject.map(item => `
+              <div>
+                <div class="flex justify-between text-xs font-mono-ui mb-1">
+                  <span>${item.subject}</span>
+                  <span>${item.count}</span>
+                </div>
+                <div class="w-full h-2.5 bg-neutral-100 rounded-full overflow-hidden">
+                  <div class="h-full bg-[#0d0d0d] rounded-full transition-all" style="width:${(item.count / maxCount) * 100}%"></div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Moderation Table -->
+        <div class="bg-white border border-black/12 rounded-2xl p-6">
+          <div class="flex items-center justify-between mb-4">
+            <div class="font-mono-ui text-[10px] uppercase tracking-[0.2em] text-neutral-500">Moderation Queue</div>
+            <button onclick="resetDemoData()" class="font-mono-ui text-[10px] uppercase tracking-[0.14em] px-3 py-1 rounded-full border border-black/20 hover:bg-black hover:text-white transition cursor-pointer">
+              Reset Demo Data
+            </button>
+          </div>
+          <div class="space-y-2">
+            ${store.questions.map(q => `
+              <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl border border-black/10 bg-[#fafaf8]">
+                <div class="min-w-0">
+                  <div class="text-sm font-medium truncate">${q.title}</div>
+                  <div class="font-mono-ui text-[10px] text-neutral-500">${q.subject} · ${q.answers.length} answers · by ${q.authorName}</div>
+                </div>
+                <button onclick="deleteQuestion('${q.id}')" class="font-mono-ui text-[10px] uppercase tracking-[0.14em] px-3 py-1.5 rounded-full border border-black/25 hover:bg-black hover:text-white transition shrink-0 cursor-pointer">
+                  Delete
+                </button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function deleteQuestion(qId) {
+      store.questions = store.questions.filter(q => q.id !== qId);
+      saveStore();
+      showToast('Question removed');
+      renderAdminModule(document.getElementById('ws-body'));
+    }
+
+    function resetDemoData() {
+      store = createSeedData();
+      saveStore();
+      showToast('Demo data restored');
+      renderAdminModule(document.getElementById('ws-body'));
+    }
+
+    /* ----- MODULE 8: Q&A History ----- */
+    function renderHistoryModule(container) {
+      const user = getCurrentUser();
+      const filtered = store.history.filter(h => {
+        if (historyFilter === 'mine') return user && h.userId === user.id;
+        if (historyFilter === 'all') return true;
+        return h.type === historyFilter;
+      });
+
+      container.innerHTML = `
+        <div class="flex flex-wrap items-center gap-2 mb-5">
+          ${[
+            ['all', 'All Activity'],
+            ['mine', 'My History'],
+            ['question', 'Questions'],
+            ['answer', 'Answers'],
+            ['accepted', 'Accepted']
+          ].map(([key, label]) => `
+            <button onclick="historyFilter='${key}'; renderHistoryModule(document.getElementById('ws-body'));"
+              class="font-mono-ui text-[10px] uppercase tracking-[0.15em] px-3.5 py-1.5 rounded-full border transition cursor-pointer ${historyFilter === key ? 'bg-black text-white border-black' : 'bg-white border-black/15 hover:border-black'}">
+              ${label}
+            </button>
+          `).join('')}
+        </div>
+
+        <div class="bg-white border border-black/12 rounded-2xl divide-y divide-black/10">
+          ${filtered.length ? filtered.map(h => `
+            <div class="p-4 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2 mb-0.5">
+                  <span class="font-mono-ui text-[9px] uppercase tracking-[0.18em] px-2 py-0.5 rounded bg-black text-white">${h.type}</span>
+                  <span class="text-xs font-medium">${h.userName}</span>
+                </div>
+                <p class="text-sm text-neutral-700">${h.text}</p>
+              </div>
+              <span class="font-mono-ui text-[10px] text-neutral-400">${formatTimeAgo(h.time)}</span>
+            </div>
+          `).join('') : `<div class="p-10 text-center text-neutral-500 font-serif-editorial text-xl">No history entries for this filter.</div>`}
+        </div>
+      `;
+    }
+
+    /* =========================================================
+       EVENT BINDINGS & BOOT
+       ========================================================= */
+    /* Liquid cursor/touch ripples and soft scroll wash */
+    function createLiquidRipple(x, y) {
+      const ripple = document.createElement('span');
+      ripple.className = 'liquid-ripple';
+      ripple.style.left = x + 'px';
+      ripple.style.top = y + 'px';
+      document.body.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 1100);
+    }
+    let lastScrollRipple = 0;
+    let scrollWashTimer = null;
+    window.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button, input, textarea, select, a')) return;
+      createLiquidRipple(e.clientX, e.clientY);
+    }, { passive: true });
+    window.addEventListener('scroll', () => {
+      const now = Date.now();
+      const wash = document.getElementById('scroll-liquid-wash');
+      if (wash) {
+        wash.classList.add('active');
+        clearTimeout(scrollWashTimer);
+        scrollWashTimer = setTimeout(() => wash.classList.remove('active'), 260);
+      }
+      if (now - lastScrollRipple > 170) {
+        lastScrollRipple = now;
+        createLiquidRipple(Math.max(24, window.innerWidth * 0.5), Math.max(30, window.innerHeight * 0.78));
+      }
+    }, { passive: true });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateHeaderUserBadge();
+      initLearningOrbIntro();
+
+      document.getElementById('skip-intro-btn').addEventListener('click', enterMainSite);
+      document.getElementById('enter-site-btn').addEventListener('click', enterMainSite);
+      document.getElementById('replay-intro-btn').addEventListener('click', replayIntro);
+
+      document.getElementById('hardcover-book').addEventListener('click', openBook);
+      document.getElementById('open-book-btn').addEventListener('click', openBook);
+      document.getElementById('close-book-btn').addEventListener('click', closeBook);
+      document.getElementById('quick-search-btn').addEventListener('click', () => openModule(4));
+
+      document.getElementById('prev-page-btn').addEventListener('click', () => renderBookPage(currentPageIndex - 1, 'prev'));
+      document.getElementById('next-page-btn').addEventListener('click', () => renderBookPage(currentPageIndex + 1, 'next'));
+
+      // Close modal on backdrop click
+      document.getElementById('workspace-overlay').addEventListener('click', (e) => {
+        if (e.target.id === 'workspace-overlay') closeWorkspace();
+      });
+    });
+  </script>
+<script src="/api.js"></script>
+</body>
+</html>

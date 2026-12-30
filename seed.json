@@ -1,0 +1,301 @@
+{
+ "subjects": [
+  "Computer Science",
+  "Mathematics",
+  "Physics",
+  "Electronics",
+  "Literature",
+  "General"
+ ],
+ "users": [
+  {
+   "id": "u1",
+   "name": "Kevin Vazhsan",
+   "email": "kevin@subjectlearn.edu",
+   "role": "Student"
+  },
+  {
+   "id": "u2",
+   "name": "Layana Menon",
+   "email": "layana@subjectlearn.edu",
+   "role": "Teacher"
+  },
+  {
+   "id": "u3",
+   "name": "Jyothilakshmi R",
+   "email": "jyothi@subjectlearn.edu",
+   "role": "Admin"
+  },
+  {
+   "id": "u4",
+   "name": "K. Nanda",
+   "email": "nanda@subjectlearn.edu",
+   "role": "Student"
+  }
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "subject": "Computer Science",
+   "title": "What is the practical difference between a Stack and a Queue?",
+   "body": "I understand LIFO vs FIFO conceptually, but when designing a real system like an undo feature or a print spooler, how do we decide between them?",
+   "tags": [
+    "data-structures",
+    "algorithms",
+    "cs101"
+   ],
+   "authorId": "u1",
+   "authorName": "Kevin Vazhsan",
+   "likes": [
+    "u2",
+    "u4"
+   ],
+   "createdAt": 1798551233525,
+   "answers": [
+    {
+     "id": "a1",
+     "body": "Use a Stack (LIFO) whenever you need to reverse or backtrack—like Undo/Redo, browser Back history, and recursive call frames. Use a Queue (FIFO) for fair sequential processing—like print jobs, CPU scheduling, and BFS graph traversal.",
+     "authorId": "u2",
+     "authorName": "Layana Menon",
+     "authorRole": "Teacher",
+     "likes": [
+      "u1",
+      "u3",
+      "u4"
+     ],
+     "ratings": {
+      "u1": 5,
+      "u4": 5
+     },
+     "accepted": true,
+     "createdAt": 1798558433525
+    },
+    {
+     "id": "a2",
+     "body": "A quick mental model: a stack of plates (take from the top) vs. a queue at a ticket counter (first person in line gets served first).",
+     "authorId": "u4",
+     "authorName": "K. Nanda",
+     "authorRole": "Student",
+     "likes": [
+      "u1"
+     ],
+     "ratings": {
+      "u1": 4
+     },
+     "accepted": false,
+     "createdAt": 1798569233525
+    }
+   ]
+  },
+  {
+   "id": "q2",
+   "subject": "Physics",
+   "title": "Why does light bend when it moves from air into glass?",
+   "body": "Can someone explain refraction intuitively without only quoting Snell’s Law?",
+   "tags": [
+    "optics",
+    "waves",
+    "refraction"
+   ],
+   "authorId": "u4",
+   "authorName": "K. Nanda",
+   "likes": [
+    "u1",
+    "u2"
+   ],
+   "createdAt": 1798580033525,
+   "answers": [
+    {
+     "id": "a3",
+     "body": "Light slows down in glass because its electromagnetic wave interacts with the electrons in the medium. When a wavefront hits the boundary at an angle, one side slows down before the other, causing the direction to pivot—just like a car wheel hitting mud at an angle.",
+     "authorId": "u2",
+     "authorName": "Layana Menon",
+     "authorRole": "Teacher",
+     "likes": [
+      "u1",
+      "u4"
+     ],
+     "ratings": {
+      "u4": 5,
+      "u1": 5
+     },
+     "accepted": true,
+     "createdAt": 1798587233525
+    }
+   ]
+  },
+  {
+   "id": "q3",
+   "subject": "Mathematics",
+   "title": "How do Eigenvalues help in real-world engineering?",
+   "body": "Beyond computing determinants, what is the geometric intuition behind eigenvalues and eigenvectors?",
+   "tags": [
+    "linear-algebra",
+    "matrices"
+   ],
+   "authorId": "u1",
+   "authorName": "Kevin Vazhsan",
+   "likes": [
+    "u3"
+   ],
+   "createdAt": 1798601633525,
+   "answers": []
+  },
+  {
+   "id": "q4",
+   "subject": "Electronics",
+   "title": "What is the role of a pull-up resistor on a microcontroller input pin?",
+   "body": "Why can’t we leave a push-button input pin floating when the switch is open?",
+   "tags": [
+    "circuits",
+    "arduino",
+    "embedded"
+   ],
+   "authorId": "u4",
+   "authorName": "K. Nanda",
+   "likes": [
+    "u1"
+   ],
+   "createdAt": 1798612433525,
+   "answers": [
+    {
+     "id": "a4",
+     "body": "A floating pin acts like a tiny antenna and picks up electrical noise, randomly reading HIGH or LOW. A pull-up resistor gently anchors the pin to a defined HIGH state until the button pulls it cleanly to ground.",
+     "authorId": "u3",
+     "authorName": "Jyothilakshmi R",
+     "authorRole": "Admin",
+     "likes": [
+      "u1",
+      "u4"
+     ],
+     "ratings": {
+      "u4": 4
+     },
+     "accepted": false,
+     "createdAt": 1798616033525
+    }
+   ]
+  },
+  {
+   "id": "q5",
+   "subject": "DBMS",
+   "title": "What is the difference between DELETE, TRUNCATE and DROP in SQL?",
+   "body": "Can you explain when to use each command and what happens to the table structure and records?",
+   "tags": [
+    "mysql",
+    "sql",
+    "database"
+   ],
+   "authorId": "u1",
+   "authorName": "Kevin Vazhsan",
+   "likes": [
+    "u2"
+   ],
+   "createdAt": 1798620533525,
+   "answers": [
+    {
+     "id": "a5",
+     "body": "DELETE removes selected rows and can use a WHERE clause. TRUNCATE removes all rows while keeping the table structure. DROP removes the table itself, including its structure. Exact rollback and identity-reset behaviour can vary by database engine.",
+     "authorId": "u2",
+     "authorName": "Layana Menon",
+     "authorRole": "Teacher",
+     "likes": [
+      "u1"
+     ],
+     "ratings": {
+      "u1": 5
+     },
+     "accepted": false,
+     "createdAt": 1798621433525
+    }
+   ]
+  },
+  {
+   "id": "q6",
+   "subject": "Digital Electronics",
+   "title": "How does a 4-bit adder-subtractor circuit perform both operations?",
+   "body": "What is the role of XOR gates and the mode control input in an adder-subtractor using IC 7483?",
+   "tags": [
+    "logic-gates",
+    "7483",
+    "arithmetic-circuits"
+   ],
+   "authorId": "u4",
+   "authorName": "K. Nanda",
+   "likes": [
+    "u1",
+    "u3"
+   ],
+   "createdAt": 1798621133525,
+   "answers": []
+  },
+  {
+   "id": "q7",
+   "subject": "Mathematics",
+   "title": "Why do we use Karnaugh maps to simplify Boolean expressions?",
+   "body": "How do adjacent 1s form groups, and why should each group contain powers of two?",
+   "tags": [
+    "k-map",
+    "boolean-algebra",
+    "logic"
+   ],
+   "authorId": "u3",
+   "authorName": "Jyothilakshmi R",
+   "likes": [
+    "u2"
+   ],
+   "createdAt": 1798622033525,
+   "answers": []
+  }
+ ],
+ "history": [
+  {
+   "id": "h1",
+   "type": "question",
+   "userId": "u1",
+   "userName": "Kevin Vazhsan",
+   "text": "Asked: \"What is the practical difference between a Stack and a Queue?\" (Computer Science)",
+   "time": 1798551233525
+  },
+  {
+   "id": "h2",
+   "type": "answer",
+   "userId": "u2",
+   "userName": "Layana Menon",
+   "text": "Answered (Teacher) on \"Stack and a Queue\"",
+   "time": 1798558433525
+  },
+  {
+   "id": "h3",
+   "type": "accepted",
+   "userId": "u1",
+   "userName": "Kevin Vazhsan",
+   "text": "Marked Layana Menon’s answer as ✓ Accepted on \"Stack and a Queue\"",
+   "time": 1798562033525
+  },
+  {
+   "id": "h4",
+   "type": "question",
+   "userId": "u4",
+   "userName": "K. Nanda",
+   "text": "Asked: \"Why does light bend when it moves from air into glass?\" (Physics)",
+   "time": 1798580033525
+  },
+  {
+   "id": "h5",
+   "type": "answer",
+   "userId": "u2",
+   "userName": "Layana Menon",
+   "text": "Answered (Teacher) on \"Refraction of Light\"",
+   "time": 1798587233525
+  },
+  {
+   "id": "h6",
+   "type": "question",
+   "userId": "u1",
+   "userName": "Kevin Vazhsan",
+   "text": "Asked: \"How do Eigenvalues help in real-world engineering?\" (Mathematics)",
+   "time": 1798601633525
+  }
+ ]
+}

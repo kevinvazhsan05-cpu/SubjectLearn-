@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: subjectlearn
+    runtime: python
+    plan: starter
+    buildCommand: "python -m py_compile server.py"
+    startCommand: "python server.py"
+    healthCheckPath: /health
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: 10000
+      - key: DB_PATH
+        value: /var/data/subjectlearn.db
+      - key: SECURE_COOKIE
+        value: "1"
+      - key: ALLOW_DEMO_DATA
+        value: "0"
+    disk:
+      name: subjectlearn-data
+      mountPath: /var/data
+      sizeGB: 1

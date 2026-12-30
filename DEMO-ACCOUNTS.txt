@@ -1,0 +1,5 @@
+DEMO ACCOUNTS
+
+This project package does not include demo account passwords.
+For a fresh local database, run `python server.py` and note the one-time demo credentials printed in the terminal.
+For public hosting, set ALLOW_DEMO_DATA=0 so only real registered accounts are created.
